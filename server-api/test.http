@@ -1,0 +1,17 @@
+GET http://localhost HTTP/1.1
+
+###
+
+POST http://localhost/client/sync HTTP/1.1
+Content-Type: application/json
+authorization: Barear fmmztmgw3xriue3aj5goczc25dxnfyy9
+
+{
+    "clients": [
+        {
+            "id": "fff",
+            "email": "tt@example.com"
+        }
+    ]
+    
+}

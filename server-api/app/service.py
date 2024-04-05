@@ -15,32 +15,30 @@ class Service():
 
     # 从文件加载配置文件
     def load_config(self):
-        xray_config = {}
+        box_config = {}
         path = config.config_path
         with open(path, encoding='utf-8') as f:
-            xray_config = json.load(f)
+            box_config = json.load(f)
             logger.info('[service-load_config] 读取配置文件完成')
-        return xray_config
+        return box_config
 
 
     # 写入配置文件
-    def save_config(self, xray_config):
+    def save_config(self, box_config):
         path = config.config_path
         with open(path, "w", encoding='utf-8') as f:
-            json.dump(xray_config, f)
+            json.dump(box_config, f)
             logger.info('[service-save_config] 写入配置文件完成')
 
 
     # 创建新账号json对象
-    def build_client(self, email, id, protocol):
+    def build_client(self, email, id, tag):
         client = {}
-        client['id'] = id
-        client['email'] = email
-        if 'vless' == protocol:
-            client['flow'] = 'xtls-rprx-direct'
-        if 'vmess' == protocol:
-            client['alterId'] = 0
-        logger.info('[service-new_client] 创建新账号 [%s] - [%s]', protocol, str(client))
+        client['uuid'] = id
+        client['name'] = email
+        if 'reality' == tag:
+            client['flow'] = 'xtls-rprx-vision'
+        logger.info('[service-new_client] 创建新账号 [%s] - [%s]', tag, str(client))
         return client
 
 
@@ -49,23 +47,23 @@ class Service():
 
         logger.info('[service-add_client] email:[%s], id:[%s]', email, id)
 
-        xray_config = self.load_config()
-        inbounds = xray_config['inbounds']
+        box_config = self.load_config()
+        inbounds = box_config['inbounds']
 
         for inbound in inbounds:
-            protocol = inbound['protocol']
-            clients = inbound['settings']['clients']
+            tag = inbound['tag']
+            users = inbound['users']
             # email相同的 直接跳过
-            for client in clients:
-                if client.get('email') is not None and email == client['email']:
-                    logging.warn('[service-add_client] [%s]- [%s] 邮箱账号已存在，结束', protocol, email)
+            for user in users:
+                if user.get('name') is not None and email == user['name']:
+                    logging.warn('[service-add_client] [%s]- [%s] 邮箱账号已存在，结束', tag, email)
                     return
-            client = self.build_client(email, id, protocol)
-            clients.append(client)
+            client = self.build_client(email, id, tag)
+            users.append(client)
         
-        self.save_config(xray_config)
+        self.save_config(box_config)
 
-        os.system('service xray restart')
+        os.system('service sing-box restart')
 
 
 
@@ -74,20 +72,20 @@ class Service():
 
         logger.info('[service-delete_client] email:[%s]', email)
 
-        xray_config = self.load_config()
-        inbounds = xray_config['inbounds']
+        box_config = self.load_config()
+        inbounds = box_config['inbounds']
         for inbound in inbounds:
-            protocol = inbound['protocol']
-            logging.info('[service-delete_client] protocol: [%s]', protocol)
-            clients = inbound['settings']['clients']
+            tag = inbound['tag']
+            logging.info('[service-delete_client] tag: [%s]', tag)
+            users = inbound['users']
             # email查重删除
-            clients = list(filter(lambda client : client.get('email') is None or email != client['email'], clients))
-            inbound['settings']['clients'] = clients
+            users = list(filter(lambda user : user.get('name') is None or email != user['name'], users))
+            inbound['users'] = users
 
         logger.info('[service-delete_client] 删除匹配到的账号')
-        self.save_config(xray_config)
+        self.save_config(box_config)
         
-        os.system('service xray restart')
+        os.system('service sing-box restart')
 
 
     # 同步账号功能
@@ -95,20 +93,20 @@ class Service():
         
         logger.info('[service-sync_client] clients:[%s]', clients)
 
-        xray_config = self.load_config()
-        inbounds = xray_config['inbounds']
+        box_config = self.load_config()
+        inbounds = box_config['inbounds']
         for inbound in inbounds:
-            protocol = inbound['protocol']
-            if protocol != 'vless' or protocol != 'vmess':
+            tag = inbound['tag']
+            if tag != 'reality' or tag != 'ws':
                 pass
-            logger.info('[service-sync_client] protocol: [%s]', protocol)
-            update_clients = []
+            logger.info('[service-sync_client] tag: [%s]', tag)
+            update_users = []
             for account in clients:
-                update_client = self.build_client(account.email, account.id, protocol)
-                update_clients.append(update_client)
-            inbound['settings']['clients'] = update_clients
+                update_user = self.build_client(account.email, account.id, tag)
+                update_users.append(update_user)
+            inbound['users'] = update_users
 
         logger.info('[service-sync_client] 同步账号到文件')
-        self.save_config(xray_config)
+        self.save_config(box_config)
 
-        os.system('service xray restart')
+        os.system('service sing-box restart')

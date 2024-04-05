@@ -1,101 +1,71 @@
 {
     "log": {
-        "access": "/var/log/xray/access.log",
-        "error": "/var/log/xray/error.log",
-        "loglevel": "warning"
+        "disabled": false,
+        "level": "info",
+        "output": "/var/log/sing-box.log",
+        "timestamp": true
     },
     "inbounds": [
         {
-            "port": 443,
-            "protocol": "vless",
-            "settings": {
-                "clients": [
-                    {
-                        "id": "tid",
-                        "email": "t@em",
-                        "level": 1,
-                        "flow": "xtls-rprx-direct"
-                    }
-                ],
-                "decryption": "none",
-                "fallbacks": [
-                    {
-                        "path": "/ray",
-                        "dest": 23333,
-                        "xver": 1
+            "type": "vless",
+            "tag": "reality",
+            "listen": "::",
+            "listen_port": 9443,
+            "tls": {
+                "enabled": true,
+                "server_name": "www.tesla.com",
+                "reality": {
+                    "enabled": true,
+                    "handshake": {
+                        "server": "www.tesla.com",
+                        "server_port": 443
                     },
-                    {
-                        "alpn": "h2",
-                        "dest": 23443,
-                        "xver": 1
-                    }
-                ]
-            },
-            "streamSettings": {
-                "network": "tcp",
-                "security": "xtls",
-                "xtlsSettings": {
-                    "alpn": [
-                        "h2",
-                        "http/1.1"
-                    ],
-                    "certificates": [
-                        {
-                            "certificateFile": "/path/to/cert.crt",
-                            "keyFile": "/path/to/key.key"
-                        },
-                        {
-                            "certificateFile": "/also/support/muti/cert.crt",
-                            "keyFile": "/also/support/muti/key.key"
-                        },
-                        {
-                            "certificateFile": "/default/cert/in/list/order/cert.crt",
-                            "keyFile": "/default/cert/in/list/order/key.key"
-                        }
+                    "private_key": "2GVXbGP4FCEAmtpDjP9lKreW9ti1kNTGzjW4CEg-TGM",
+                    "short_id": [
+                        "f7383489a44c8663"
                     ]
                 }
-            }
+            },
+            "users": [
+                {
+                    "uuid": "fff",
+                    "name": "tt@example.com",
+                    "flow": "xtls-rprx-vision"
+                }
+            ]
         },
         {
-            "port": 23333,
-            "listen": "127.0.0.1",
-            "protocol": "vmess",
-            "settings": {
-                "clients": [
-                    {
-                        "id": "tid",
-                        "email": "t@em",
-                        "level": 1,
-                        "alterId": 16
-                    }
-                ]
+            "type": "vless",
+            "tag": "ws",
+            "listen": "::",
+            "listen_port": 80,
+            "transport": {
+                "type": "ws",
+                "path": "/less"
             },
-            "streamSettings": {
-                "network": "ws",
-                "security": "none",
-                "wsSettings": {
-                    "acceptProxyProtocol": true,
-                    "path": "/ray"
+            "users": [
+                {
+                    "uuid": "fff",
+                    "name": "tt@example.com"
                 }
-            }
+            ]
         }
     ],
     "outbounds": [
         {
-            "protocol": "freedom",
-            "settings": {},
-            "tag": "direct"
+            "type": "direct"
         },
         {
-            "protocol": "blackhole",
-            "settings": {},
-            "tag": "blocked"
+            "type": "block",
+            "tag": "block"
         }
     ],
-    "routing": {
+    "route": {
         "rules": [
             {
-                "ip": [
+                "geoip": "cn",
+                "ip_is_private": true,
+                "ip_cidr": [
                     "0.0.0.0/8",
                     "10.0.0.0/8",
                     "100.64.0.0/10",
@@ -112,8 +82,7 @@
                     "fc00::/7",
                     "fe80::/10"
                 ],
-                "type": "field",
-                "outboundTag": "blocked"
+                "outbound": "block"
             }
         ]
     }
